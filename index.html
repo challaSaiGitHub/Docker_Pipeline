@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Nebula · animated experience</title>
+  <!-- Google Fonts for an elegant, modern look -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,600;14..32,800&display=swap" rel="stylesheet">
+  <style>
+    /* reset & base */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background: #0b0d15;
+      font-family: 'Inter', sans-serif;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      position: relative;
+      color: #fff;
+    }
+
+    /* animated cosmic gradient background */
+    .bg {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      background: radial-gradient(circle at 20% 30%, #1a1f35, #07090e 80%);
+      animation: bgPulse 12s infinite alternate ease-in-out;
+    }
+
+    /* floating particles */
+    .particle {
+      position: fixed;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.8);
+      box-shadow: 0 0 20px rgba(100, 180, 255, 0.8);
+      pointer-events: none;
+      z-index: 1;
+      animation: floatParticle 8s infinite alternate ease-in-out;
+    }
+
+    /* main card */
+    .card {
+      position: relative;
+      z-index: 10;
+      width: min(90%, 750px);
+      padding: 3.5rem 2.5rem;
+      border-radius: 48px;
+      background: rgba(20, 25, 40, 0.45);
+      backdrop-filter: blur(16px) saturate(180%);
+      -webkit-backdrop-filter: blur(16px) saturate(180%);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      box-shadow: 
+        0 30px 50px -20px rgba(0, 0, 0, 0.8),
+        0 0 0 1px rgba(255, 255, 255, 0.03),
+        0 0 60px rgba(80, 160, 255, 0.3);
+      text-align: center;
+      animation: cardGlow 6s infinite alternate ease-in-out, floatCard 8s infinite alternate ease-in-out;
+      transition: transform 0.3s ease;
+    }
+
+    /* soft glowing orbs behind card */
+    .card::before,
+    .card::after {
+      content: '';
+      position: absolute;
+      width: 280px;
+      height: 280px;
+      border-radius: 50%;
+      filter: blur(80px);
+      opacity: 0.6;
+      z-index: -1;
+      animation: orbMove 14s infinite alternate ease-in-out;
+    }
+
+    .card::before {
+      top: -70px;
+      left: -70px;
+      background: #4f7cff;
+    }
+
+    .card::after {
+      bottom: -70px;
+      right: -70px;
+      background: #b44aff;
+      animation-direction: alternate-reverse;
+    }
+
+    /* typography */
+    h1 {
+      font-size: clamp(2.8rem, 10vw, 5rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      background: linear-gradient(135deg, #ffffff, #a0c8ff, #c084fc, #ffffff);
+      background-size: 300% 300%;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      margin-bottom: 0.5rem;
+      animation: shimmer 6s infinite alternate ease-in-out, textFloat 5s infinite alternate ease-in-out;
+      line-height: 1.1;
+    }
+
+    .subtitle {
+      font-size: clamp(1.1rem, 4vw, 1.6rem);
+      font-weight: 300;
+      color: rgba(220, 235, 255, 0.9);
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      margin-bottom: 2rem;
+      animation: fadeInOut 4s infinite alternate ease-in-out, letterSpacing 6s infinite alternate ease-in-out;
+      position: relative;
+      display: inline-block;
+    }
+
+    .subtitle::after {
+      content: '';
+      position: absolute;
+      bottom: -8px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 70%;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, #7aa2ff, #b57aff, transparent);
+      border-radius: 2px;
+      animation: widthPulse 4s infinite alternate ease-in-out;
+    }
+
+    /* interactive button with shine */
+    .btn {
+      display: inline-block;
+      margin-top: 2rem;
+      padding: 1rem 2.8rem;
+      font-weight: 600;
+      font-size: 1.2rem;
+      letter-spacing: 0.05em;
+      color: #fff;
+      background: linear-gradient(120deg, #2b3b7a, #3d5fc2, #743ec9);
+      background-size: 200% 200%;
+      border: none;
+      border-radius: 60px;
+      cursor: pointer;
+      box-shadow: 0 15px 30px -10px rgba(50, 100, 255, 0.5), 0 0 20px rgba(120, 80, 255, 0.3);
+      transition: all 0.3s ease;
+      animation: btnGradient 6s infinite alternate ease-in-out, btnPulse 3s infinite alternate;
+      position: relative;
+      overflow: hidden;
+      text-decoration: none;
+      z-index: 1;
+    }
+
+    .btn::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+      transition: left 0.6s ease;
+      z-index: -1;
+      animation: shine 4s infinite linear;
+    }
+
+    .btn:hover {
+      transform: scale(1.03) translateY(-4px);
+      box-shadow: 0 25px 40px -12px #4f7cff, 0 0 40px rgba(160, 120, 255, 0.6);
+      background: linear-gradient(120deg, #3d5fc2, #743ec9, #a34aff);
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    /* floating rings / extra deco */
+    .ring {
+      position: absolute;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      pointer-events: none;
+      z-index: 2;
+      animation: ringRotate 30s infinite linear;
+    }
+
+    .ring-1 {
+      width: 500px;
+      height: 500px;
+      top: -150px;
+      left: -150px;
+      border-width: 1px;
+      border-color: rgba(100, 180, 255, 0.15);
+      animation-duration: 40s;
+    }
+
+    .ring-2 {
+      width: 700px;
+      height: 700px;
+      bottom: -250px;
+      right: -200px;
+      border-width: 1.5px;
+      border-color: rgba(200, 130, 255, 0.12);
+      animation-duration: 60s;
+      animation-direction: reverse;
+    }
+
+    /* keyframes */
+    @keyframes bgPulse {
+      0% { background: radial-gradient(circle at 20% 30%, #131a2c, #05070c 80%); }
+      100% { background: radial-gradient(circle at 80% 70%, #1e2440, #080b14 80%); }
+    }
+
+    @keyframes floatParticle {
+      0% { transform: translate(0, 0) scale(1); opacity: 0.4; }
+      100% { transform: translate(40px, -40px) scale(1.8); opacity: 1; }
+    }
+
+    @keyframes cardGlow {
+      0% { box-shadow: 0 30px 50px -20px #000, 0 0 0 1px rgba(255, 255, 255, 0.03), 0 0 60px rgba(80, 160, 255, 0.2); }
+      100% { box-shadow: 0 40px 70px -15px #000, 0 0 0 1px rgba(255, 255, 255, 0.08), 0 0 100px rgba(150, 100, 255, 0.4); }
+    }
+
+    @keyframes floatCard {
+      0% { transform: translateY(0px); }
+      100% { transform: translateY(-18px); }
+    }
+
+    @keyframes orbMove {
+      0% { transform: translate(0, 0) scale(1); opacity: 0.5; }
+      100% { transform: translate(40px, -40px) scale(1.3); opacity: 0.8; }
+    }
+
+    @keyframes shimmer {
+      0% { background-position: 0% 50%; }
+      100% { background-position: 100% 50%; }
+    }
+
+    @keyframes textFloat {
+      0% { transform: translateY(0px); }
+      100% { transform: translateY(-8px); }
+    }
+
+    @keyframes fadeInOut {
+      0% { opacity: 0.7; transform: scale(0.98); }
+      100% { opacity: 1; transform: scale(1.02); }
+    }
+
+    @keyframes letterSpacing {
+      0% { letter-spacing: 0.1em; }
+      100% { letter-spacing: 0.3em; }
+    }
+
+    @keyframes widthPulse {
+      0% { width: 40%; opacity: 0.5; }
+      100% { width: 90%; opacity: 1; }
+    }
+
+    @keyframes btnGradient {
+      0% { background-position: 0% 50%; }
+      100% { background-position: 100% 50%; }
+    }
+
+    @keyframes btnPulse {
+      0% { box-shadow: 0 15px 30px -10px #3d5fc2, 0 0 20px #7a5aff; }
+      100% { box-shadow: 0 20px 35px -8px #b44aff, 0 0 45px #a06eff; }
+    }
+
+    @keyframes shine {
+      0% { left: -100%; }
+      20% { left: 100%; }
+      100% { left: 100%; }
+    }
+
+    @keyframes ringRotate {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    /* generate multiple particles via inline style */
+    .particle:nth-child(1) { width: 6px; height: 6px; top: 15%; left: 10%; animation-duration: 10s; }
+    .particle:nth-child(2) { width: 10px; height: 10px; top: 70%; left: 85%; animation-duration: 14s; animation-delay: -2s; }
+    .particle:nth-child(3) { width: 5px; height: 5px; top: 40%; left: 25%; animation-duration: 9s; animation-delay: -5s; }
+    .particle:nth-child(4) { width: 12px; height: 12px; top: 80%; left: 15%; animation-duration: 16s; animation-delay: -1s; }
+    .particle:nth-child(5) { width: 7px; height: 7px; top: 25%; left: 90%; animation-duration: 11s; animation-delay: -7s; }
+    .particle:nth-child(6) { width: 9px; height: 9px; top: 55%; left: 50%; animation-duration: 13s; animation-delay: -3s; }
+    .particle:nth-child(7) { width: 5px; height: 5px; top: 5%; left: 70%; animation-duration: 8s; animation-delay: -4s; }
+    .particle:nth-child(8) { width: 14px; height: 14px; top: 92%; left: 45%; animation-duration: 18s; animation-delay: -6s; }
+
+    /* responsiveness */
+    @media (max-width: 600px) {
+      .card {
+        padding: 2.5rem 1.5rem;
+        border-radius: 32px;
+      }
+
+      .btn {
+        padding: 0.9rem 2rem;
+        font-size: 1rem;
+      }
+
+      .ring-1, .ring-2 {
+        display: none; /* reduce clutter on small screens */
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- animated gradient background -->
+  <div class="bg"></div>
+
+  <!-- floating particles (8 total) -->
+  <div class="particle"></div>
+  <div class="particle"></div>
+  <div class="particle"></div>
+  <div class="particle"></div>
+  <div class="particle"></div>
+  <div class="particle"></div>
+  <div class="particle"></div>
+  <div class="particle"></div>
+
+  <!-- decorative rotating rings -->
+  <div class="ring ring-1"></div>
+  <div class="ring ring-2"></div>
+
+  <!-- main glass card -->
+  <div class="card">
+    <h1>NEBULA</h1>
+    <div class="subtitle">beyond the horizon</div>
+    <a href="#" class="btn">explore now</a>
+  </div>
+
+  <!-- tiny extra script to add a subtle cursor-follow effect (optional, no external libs) -->
+  <script>
+    (function() {
+      // gentle parallax on card for mouse movement — enhances the “impressive” feel
+      const card = document.querySelector('.card');
+      if (!card) return;
+
+      document.addEventListener('mousemove', (e) => {
+        const xAxis = (window.innerWidth / 2 - e.pageX) / 45;
+        const yAxis = (window.innerHeight / 2 - e.pageY) / 45;
+        card.style.transform = `translate(${xAxis}px, ${yAxis}px) scale(1.01)`;
+      });
+
+      // reset smoothly when mouse leaves
+      document.addEventListener('mouseleave', () => {
+        card.style.transform = 'translate(0, 0) scale(1)';
+      });
+
+      // make card interactive with a tiny press effect (bonus)
+      card.addEventListener('mousedown', () => {
+        card.style.transition = 'transform 0.1s ease';
+      });
+      card.addEventListener('mouseup', () => {
+        card.style.transition = 'transform 0.3s ease';
+      });
+    })();
+  </script>
+</body>
+</html>
